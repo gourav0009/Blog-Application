@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    @apply bg-ochre/30;
+  }
+  /* Visible keyboard focus everywhere — accessibility floor, not decoration */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #3f5344;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-sm font-medium
+      transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-moss text-paper hover:bg-moss-dark;
+  }
+  .btn-secondary {
+    @apply btn bg-transparent text-ink border border-ink/20 hover:border-moss hover:text-moss;
+  }
+  .btn-danger {
+    @apply btn bg-transparent text-brick border border-brick/30 hover:bg-brick hover:text-paper;
+  }
+  .input {
+    @apply w-full rounded-sm border border-line bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60
+      focus:outline-none focus:ring-1 focus:ring-moss focus:border-moss transition-colors;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft;
+  }
+  .card {
+    @apply bg-card border border-line rounded-sm shadow-card;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-moss;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

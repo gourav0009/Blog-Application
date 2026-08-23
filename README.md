@@ -1,0 +1,154 @@
+# The Marginal — Full-Stack Blog Application
+
+A MERN-stack blog platform where users can register, log in, publish blog
+posts, and read posts from other users — with ownership-based authorization
+enforced on the backend.
+
+- **Frontend:** React.js, React Router, Tailwind CSS, Axios
+- **Backend:** Node.js, Express.js, MongoDB, Mongoose
+- **Auth:** JWT-based sessions, bcrypt password hashing
+
+```
+blog-app/
+├── backend/     Express API, MongoDB models, auth & ownership logic
+└── frontend/    React app (Vite + Tailwind)
+```
+
+## 1. Prerequisites
+
+- [Node.js](https://nodejs.org/) v18 or later
+- npm (comes with Node)
+- A MongoDB database — either:
+  - a local MongoDB server (`mongod`), or
+  - a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
+
+## 2. Backend setup
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+```
+
+Open `.env` and fill in your own values:
+
+```
+MONGO_URI=mongodb://127.0.0.1:27017/blog-app
+JWT_SECRET=some_long_random_string
+JWT_EXPIRES_IN=7d
+PORT=5000
+CLIENT_URL=http://localhost:5173
+```
+
+Start the API:
+
+```bash
+npm run dev     # with nodemon (auto-restart)
+# or
+npm start       # plain node
+```
+
+The API runs at `http://localhost:5000`. Confirm it's up with:
+
+```bash
+curl http://localhost:5000/api/health
+```
+
+## 3. Frontend setup
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+```
+
+`.env` just needs to point at your backend:
+
+```
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the dev server:
+
+```bash
+npm run dev
+```
+
+The app runs at `http://localhost:5173`.
+
+## 4. Using the app
+
+1. Go to `http://localhost:5173` and click **Register** to create an account.
+2. Log in — you'll land on the blog listing.
+3. Click **Write** to publish a new blog.
+4. Visit **My blogs** to see, edit, or delete only the blogs you wrote.
+5. Open another user's blog — you can read it, but no edit/delete controls
+   appear, because you're not the owner.
+
+## 5. API reference
+
+All `/api/blogs/*` routes require an `Authorization: Bearer <token>` header.
+
+| Method | Route              | Access             | Description                          |
+|--------|---------------------|--------------------|---------------------------------------|
+| POST   | `/api/auth/register` | Public            | Create a new account                  |
+| POST   | `/api/auth/login`    | Public            | Log in, receive a JWT                 |
+| GET    | `/api/auth/me`       | Logged-in user    | Get the current user's info           |
+| GET    | `/api/blogs`         | Logged-in user    | List all blogs                        |
+| GET    | `/api/blogs/mine`    | Logged-in user    | List the current user's own blogs     |
+| GET    | `/api/blogs/:id`     | Logged-in user    | Get a single blog                     |
+| POST   | `/api/blogs`         | Logged-in user    | Create a blog                         |
+| PUT    | `/api/blogs/:id`     | Blog owner only   | Update a blog                         |
+| DELETE | `/api/blogs/:id`     | Blog owner only   | Delete a blog                         |
+
+## 6. How authorization is enforced
+
+Authentication (`protect` middleware in `backend/middleware/auth.js`) verifies
+the JWT and identifies **who** the user is. Authorization — **whether** that
+user may act on a specific blog — is checked separately, inside
+`updateBlog` and `deleteBlog` in `backend/controllers/blogController.js`:
+
+```js
+if (blog.author.toString() !== req.user._id.toString()) {
+  return res.status(403).json({ message: "You are not allowed to edit a blog that isn't yours." });
+}
+```
+
+The frontend also hides edit/delete buttons for blogs you don't own, purely
+as a UX convenience — but that check is cosmetic. Even if someone crafts a
+raw `DELETE /api/blogs/<someone-elses-id>` request by hand, the backend
+rejects it with `403 Forbidden` because the check above runs independently
+of anything the frontend shows or hides.
+
+## 7. Project structure
+
+```
+backend/
+├── config/db.js              MongoDB connection
+├── models/User.js            User schema + password hashing
+├── models/Blog.js            Blog schema (author references User)
+├── middleware/auth.js        JWT verification ("who is the user?")
+├── middleware/errorHandler.js
+├── controllers/authController.js
+├── controllers/blogController.js   Ownership checks live here
+├── routes/authRoutes.js
+├── routes/blogRoutes.js
+└── server.js
+
+frontend/src/
+├── api/axios.js              Central API client, attaches JWT to requests
+├── context/AuthContext.jsx   Auth state (user, login, register, logout)
+├── components/               Navbar, Footer, BlogCard, PrivateRoute, etc.
+├── pages/                    Register, Login, Home, BlogDetails,
+│                             CreateBlog, EditBlog, MyBlogs, Profile, NotFound
+└── App.jsx                   Route definitions
+```
+
+## 8. Notes on the build
+
+This project was scaffolded by hand (not via `create-react-app` or the Vite
+CLI wizard), so after `npm install` everything should run as described
+above. If a dependency version listed in `package.json` has been deprecated
+by the time you install, bump it to the latest compatible version.
