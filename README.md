@@ -1,26 +1,49 @@
-# The Marginal — Full-Stack Blog Application
+# The Marginal — A Full-Stack Blog Application
 
 A MERN-stack blog platform where users can register, log in, publish blog
 posts, and read posts from other users — with ownership-based authorization
-enforced on the backend.
+enforced on the backend, not just hidden in the UI.
 
-- **Frontend:** React.js, React Router, Tailwind CSS, Axios
+**Live site:** [themarginal.netlify.app](https://themarginal.netlify.app)
+**Repository:** [github.com/gourav0009/Blog-Application](https://github.com/gourav0009/Blog-Application)
+
+> **Note on the live demo:** the backend for this project currently runs on a
+> GitHub Codespace, which only stays online while the Codespace is active. If
+> the live site above isn't responding, the backend has likely gone to sleep —
+> see [Deployment notes](#deployment-notes) below for how to move it to a
+> persistent host.
+
+---
+
+## Tech stack
+
+- **Frontend:** React.js, React Router, Tailwind CSS, Framer Motion, Axios
 - **Backend:** Node.js, Express.js, MongoDB, Mongoose
 - **Auth:** JWT-based sessions, bcrypt password hashing
 
 ```
 blog-app/
 ├── backend/     Express API, MongoDB models, auth & ownership logic
-└── frontend/    React app (Vite + Tailwind)
+└── frontend/    React app (Vite + Tailwind + Framer Motion)
 ```
+
+## Features
+
+- Account registration and login with hashed passwords and JWT sessions
+- Read all blogs from every user, or just your own ("My blogs")
+- Create, edit, and delete your own blog posts
+- **Ownership enforced server-side** — editing or deleting someone else's
+  blog is rejected by the API itself, regardless of what the frontend shows
+- Responsive design with a mobile navigation menu
+- Animated page transitions, skeleton loading states, and toast confirmations
+- Form validation with inline error messages, both client- and server-side
 
 ## 1. Prerequisites
 
 - [Node.js](https://nodejs.org/) v18 or later
 - npm (comes with Node)
-- A MongoDB database — either:
-  - a local MongoDB server (`mongod`), or
-  - a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
+- A MongoDB database — either a local MongoDB server, or a free
+  [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
 
 ## 2. Backend setup
 
@@ -30,10 +53,10 @@ npm install
 cp .env.example .env
 ```
 
-Open `.env` and fill in your own values:
+Fill in `.env` with your own values:
 
 ```
-MONGO_URI=mongodb://127.0.0.1:27017/blog-app
+MONGO_URI=mongodb+srv://<username>:<password>@yourcluster.mongodb.net/blog-app
 JWT_SECRET=some_long_random_string
 JWT_EXPIRES_IN=7d
 PORT=5000
@@ -48,7 +71,7 @@ npm run dev     # with nodemon (auto-restart)
 npm start       # plain node
 ```
 
-The API runs at `http://localhost:5000`. Confirm it's up with:
+Confirm it's up:
 
 ```bash
 curl http://localhost:5000/api/health
@@ -56,21 +79,15 @@ curl http://localhost:5000/api/health
 
 ## 3. Frontend setup
 
-In a second terminal:
-
 ```bash
 cd frontend
 npm install
 cp .env.example .env
 ```
 
-`.env` just needs to point at your backend:
-
 ```
 VITE_API_URL=http://localhost:5000/api
 ```
-
-Start the dev server:
 
 ```bash
 npm run dev
@@ -80,12 +97,12 @@ The app runs at `http://localhost:5173`.
 
 ## 4. Using the app
 
-1. Go to `http://localhost:5173` and click **Register** to create an account.
+1. Go to the frontend URL and click **Register** to create an account.
 2. Log in — you'll land on the blog listing.
 3. Click **Write** to publish a new blog.
 4. Visit **My blogs** to see, edit, or delete only the blogs you wrote.
 5. Open another user's blog — you can read it, but no edit/delete controls
-   appear, because you're not the owner.
+   appear, since you're not the owner.
 
 ## 5. API reference
 
@@ -117,10 +134,10 @@ if (blog.author.toString() !== req.user._id.toString()) {
 ```
 
 The frontend also hides edit/delete buttons for blogs you don't own, purely
-as a UX convenience — but that check is cosmetic. Even if someone crafts a
-raw `DELETE /api/blogs/<someone-elses-id>` request by hand, the backend
-rejects it with `403 Forbidden` because the check above runs independently
-of anything the frontend shows or hides.
+as a UX convenience — but that check is cosmetic. Even a hand-crafted
+`DELETE /api/blogs/<someone-elses-id>` request is rejected with
+`403 Forbidden`, because the check above runs independently of anything the
+frontend shows or hides.
 
 ## 7. Project structure
 
@@ -140,15 +157,42 @@ backend/
 frontend/src/
 ├── api/axios.js              Central API client, attaches JWT to requests
 ├── context/AuthContext.jsx   Auth state (user, login, register, logout)
-├── components/               Navbar, Footer, BlogCard, PrivateRoute, etc.
+├── context/ToastContext.jsx  Toast confirmations ("Blog published", etc.)
+├── components/               Navbar, Footer, BlogCard, PrivateRoute, Skeleton, etc.
 ├── pages/                    Register, Login, Home, BlogDetails,
 │                             CreateBlog, EditBlog, MyBlogs, Profile, NotFound
-└── App.jsx                   Route definitions
+└── App.jsx                   Route definitions with animated transitions
 ```
 
-## 8. Notes on the build
+## 8. Deployment notes
 
-This project was scaffolded by hand (not via `create-react-app` or the Vite
-CLI wizard), so after `npm install` everything should run as described
-above. If a dependency version listed in `package.json` has been deprecated
-by the time you install, bump it to the latest compatible version.
+**Frontend (Netlify):**
+- Base directory: `frontend`
+- Build command: `npm run build`
+- Publish directory: `frontend/dist`
+- Environment variable: `VITE_API_URL` set to your backend's public URL + `/api`
+- A `_redirects` file at `frontend/public/_redirects` handles client-side
+  routing so refreshing a page like `/login` doesn't 404:
+  ```
+  /*    /index.html   200
+  ```
+
+**Backend:** currently hosted on a GitHub Codespace for development and
+testing, which is convenient but not persistent — it goes offline once the
+Codespace stops. For a backend that stays online continuously, deploy it to
+a platform built for that, such as [Render](https://render.com) or
+[Railway](https://railway.app) — both have free tiers and work well with an
+Express + MongoDB Atlas setup like this one. Whichever host you choose,
+remember to update `CLIENT_URL` in the backend's environment variables to
+match your deployed frontend's URL, and update `VITE_API_URL` on Netlify to
+match the new backend URL.
+
+## Author
+
+Built by [**Gourav Kumar**](https://github.com/gourav0009).
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE) — you're free to
+use, modify, and distribute it, provided the original copyright notice is
+kept.
