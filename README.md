@@ -4,7 +4,7 @@ A MERN-stack blog platform where users can register, log in, publish blog
 posts, and read posts from other users — with ownership-based authorization
 enforced on the backend, not just hidden in the UI.
 
-**Live site:** [themarginal.netlify.app](https://themarginal.netlify.app)
+**Live site:** [themarginal.netlify.app](https://themarginal-nine.vercel.app/))
 **Repository:** [github.com/gourav0009/Blog-Application](https://github.com/gourav0009/Blog-Application)
 
 > **Note on the live demo:** the backend for this project currently runs on a
