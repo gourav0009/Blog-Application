@@ -6,12 +6,6 @@ enforced on the backend, not just hidden in the UI.
 
 **Live site:** [themarginal-nine.vercel.app](https://themarginal-nine.vercel.app/))
 
-> **Note on the live demo:** the backend for this project currently runs on a
-> GitHub Codespace, which only stays online while the Codespace is active. If
-> the live site above isn't responding, the backend has likely gone to sleep —
-> see [Deployment notes](#deployment-notes) below for how to move it to a
-> persistent host.
-
 ---
 
 ## Tech stack
@@ -163,28 +157,6 @@ frontend/src/
 └── App.jsx                   Route definitions with animated transitions
 ```
 
-## 8. Deployment notes
-
-**Frontend (Netlify):**
-- Base directory: `frontend`
-- Build command: `npm run build`
-- Publish directory: `frontend/dist`
-- Environment variable: `VITE_API_URL` set to your backend's public URL + `/api`
-- A `_redirects` file at `frontend/public/_redirects` handles client-side
-  routing so refreshing a page like `/login` doesn't 404:
-  ```
-  /*    /index.html   200
-  ```
-
-**Backend:** currently hosted on a GitHub Codespace for development and
-testing, which is convenient but not persistent — it goes offline once the
-Codespace stops. For a backend that stays online continuously, deploy it to
-a platform built for that, such as [Render](https://render.com) or
-[Railway](https://railway.app) — both have free tiers and work well with an
-Express + MongoDB Atlas setup like this one. Whichever host you choose,
-remember to update `CLIENT_URL` in the backend's environment variables to
-match your deployed frontend's URL, and update `VITE_API_URL` on Netlify to
-match the new backend URL.
 
 ## Author
 
