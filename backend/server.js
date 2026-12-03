@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ override: true });
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
@@ -13,7 +13,7 @@ const app = express();
 // --- Core middleware ---
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: process.env.CLIENT_URL || "https://cuddly-giggle-4j9prv6wvg4p2qgqj-5173.app.github.dev",
   })
 );
 app.use(express.json());
